@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../providers/catalog_provider.dart';
 import '../../providers/user_provider.dart';
 import '../../services/auth_service.dart';
 import '../player/main_shell.dart';
@@ -35,6 +36,7 @@ class _AuthGateState extends State<AuthGate> {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (context.mounted) {
               context.read<UserProvider>().clear();
+              context.read<CatalogProvider>().stopCategoriesSync();
             }
           });
           return const LoginScreen();
@@ -48,12 +50,14 @@ class _AuthGateState extends State<AuthGate> {
               if (!context.mounted) return;
               if (user != null) {
                 context.read<UserProvider>().setUser(user);
+                context.read<CatalogProvider>().startCategoriesSync();
               } else {
                 await _authService.signOut();
               }
             } catch (_) {
               if (!context.mounted) return;
               context.read<UserProvider>().clear();
+              context.read<CatalogProvider>().stopCategoriesSync();
               await _authService.signOut();
             }
           });

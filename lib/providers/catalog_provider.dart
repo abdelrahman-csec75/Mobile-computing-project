@@ -1,41 +1,71 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../models/category.dart';
 import '../models/equipment.dart';
+import '../services/category_service.dart';
 
-/// داتا تجريبية للعرض فقط. هتتبدل بـ Firestore لاحقاً.
 class CatalogProvider extends ChangeNotifier {
-  final List<Category> categories = const [
-    Category(
-      id: 'c1',
-      name: 'Padel Rackets',
-      icon: Icons.sports_tennis,
-      image: 'assets/images/categories/c1.png',
-    ),
-    Category(
-      id: 'c2',
-      name: 'Balls',
-      icon: Icons.sports_baseball,
-      image: 'assets/images/categories/c2.png',
-    ),
-    Category(
-      id: 'c3',
-      name: 'Shoes',
-      icon: Icons.directions_run,
-      image: 'assets/images/categories/c3.png',
-    ),
-    Category(
-      id: 'c4',
-      name: 'Bags',
-      icon: Icons.backpack,
-      image: 'assets/images/categories/c4.png',
-    ),
-    Category(
-      id: 'c5',
-      name: 'Accessories',
-      icon: Icons.watch,
-      image: 'assets/images/categories/c5.png',
-    ),
-  ];
+  CatalogProvider({CategoryService? categoryService})
+    : _categoryService = categoryService ?? CategoryService();
+
+  final CategoryService _categoryService;
+  StreamSubscription<List<Category>>? _categoriesSub;
+
+  List<Category> _categories = const [];
+  bool _isLoadingCategories = false;
+  String? _categoriesError;
+  bool _syncStarted = false;
+
+  List<Category> get categories => _categories;
+  bool get isLoadingCategories => _isLoadingCategories;
+  String? get categoriesError => _categoriesError;
+
+  Future<void> startCategoriesSync({bool force = false}) async {
+    if (_syncStarted && !force) return;
+    _syncStarted = true;
+    _isLoadingCategories = true;
+    _categoriesError = null;
+    notifyListeners();
+
+    try {
+      await _categoryService.seedDefaultCategoriesIfEmpty();
+    } catch (_) {
+      // Keep going so read-only users can still stream existing categories.
+    }
+
+    await _categoriesSub?.cancel();
+    _categoriesSub = _categoryService.watchCategories().listen(
+      (items) {
+        _categories = items;
+        _isLoadingCategories = false;
+        _categoriesError = null;
+        notifyListeners();
+      },
+      onError: (Object error) {
+        _isLoadingCategories = false;
+        _categoriesError = error.toString();
+        notifyListeners();
+      },
+    );
+  }
+
+  void stopCategoriesSync() {
+    _categoriesSub?.cancel();
+    _categoriesSub = null;
+    _syncStarted = false;
+    _categories = const [];
+    _isLoadingCategories = false;
+    _categoriesError = null;
+    notifyListeners();
+  }
+
+  Future<Category> createCategory({
+    required String name,
+    required IconData icon,
+  }) async {
+    return _categoryService.createCategory(name: name, icon: icon);
+  }
 
   final List<Equipment> equipment = const [
     Equipment(
@@ -203,8 +233,21 @@ class CatalogProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Category categoryOf(String id) =>
-      categories.firstWhere((c) => c.id == id);
+  Category categoryOf(String id) {
+    for (final c in _categories) {
+      if (c.id == id) return c;
+    }
+    for (final c in CategoryService.defaultCategories) {
+      if (c.id == id) return c;
+    }
+    return Category(id: id, name: 'Other', icon: Icons.category_outlined);
+  }
+
+  @override
+  void dispose() {
+    _categoriesSub?.cancel();
+    super.dispose();
+  }
 
   List<Equipment> byCategory(String categoryId) =>
       equipment.where((e) => e.categoryId == categoryId).toList();

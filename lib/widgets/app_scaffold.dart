@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../providers/user_provider.dart';
 import '../providers/cart_provider.dart';
+import '../providers/catalog_provider.dart';
 import '../providers/nav_provider.dart';
 import '../utils/app_theme.dart';
 import '../screens/auth/login_screen.dart';
@@ -60,9 +61,11 @@ class AppNavBar extends StatelessWidget implements PreferredSizeWidget {
     );
     if (ok == true && context.mounted) {
       final cart = context.read<CartProvider>();
+      final catalog = context.read<CatalogProvider>();
       final nav = context.read<NavProvider>();
       final provider = context.read<UserProvider>();
       cart.clear();
+      catalog.stopCategoriesSync();
       nav.setIndex(0);
       await AuthService().signOut();
       if (!context.mounted) return;
