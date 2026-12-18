@@ -1,19 +1,36 @@
 import 'package:flutter/foundation.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../models/app_user.dart';
 
 class UserProvider extends ChangeNotifier {
-  AppUser _user = AppUser(
-    name: 'Ahmed Hassan',
-    email: 'player@example.com',
-    birthdate: DateTime(2000, 5, 14),
-    role: 'Player',
-  );
+  AppUser? _user;
 
-  AppUser get user => _user;
-  String get firstName => _user.name.trim().split(' ').first;
+  AppUser? get user => _user;
+  bool get isAuthenticated => _user != null;
+  String get firstName {
+    final name = _user?.name.trim();
+    if (name == null || name.isEmpty) return '';
+    return name.split(' ').first;
+  }
 
-  void updateName(String name) {
-    _user = _user.copyWith(name: name.trim());
+  void setUser(AppUser user) {
+    _user = user;
+    notifyListeners();
+  }
+
+  void clear() {
+    _user = null;
+    notifyListeners();
+  }
+
+  Future<void> updateName(String name) async {
+    final user = _user;
+    if (user == null) return;
+    await FirebaseFirestore.instance.collection('users').doc(user.uid).update({
+      'name': name.trim(),
+    });
+    _user = user.copyWith(name: name.trim());
     notifyListeners();
   }
 }

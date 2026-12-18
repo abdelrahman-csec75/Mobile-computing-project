@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+
+import '../../services/auth_service.dart';
 import '../../providers/cart_provider.dart';
 import '../../providers/nav_provider.dart';
 import '../../providers/user_provider.dart';
@@ -11,16 +13,18 @@ class ProfileTab extends StatelessWidget {
   const ProfileTab({super.key});
 
   Future<void> _editName(BuildContext context) async {
-    final user = context.read<UserProvider>();
+    final user = context.read<UserProvider>().user;
+    if (user == null) return;
     final newName = await showDialog<String>(
       context: context,
-      builder: (_) => _EditNameDialog(initial: user.user.name),
+      builder: (_) => _EditNameDialog(initial: user.name),
     );
     if (newName != null && context.mounted) {
-      user.updateName(newName);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profile updated')),
-      );
+      final provider = context.read<UserProvider>();
+      await provider.updateName(newName);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Profile updated')));
     }
   }
 
@@ -44,8 +48,14 @@ class ProfileTab extends StatelessWidget {
       ),
     );
     if (ok == true && context.mounted) {
-      context.read<CartProvider>().clear();
-      context.read<NavProvider>().setIndex(0);
+      final cart = context.read<CartProvider>();
+      final nav = context.read<NavProvider>();
+      final provider = context.read<UserProvider>();
+      cart.clear();
+      nav.setIndex(0);
+      await AuthService().signOut();
+      if (!context.mounted) return;
+      provider.clear();
       Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(builder: (_) => const LoginScreen()),
@@ -57,6 +67,9 @@ class ProfileTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = context.watch<UserProvider>().user;
+    if (user == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
 
     return ListView(
       padding: const EdgeInsets.all(20),
@@ -89,17 +102,19 @@ class ProfileTab extends StatelessWidget {
               Text(
                 user.name,
                 style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800),
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
               const SizedBox(height: 2),
-              Text(user.email,
-                  style: const TextStyle(color: Colors.white70)),
+              Text(user.email, style: const TextStyle(color: Colors.white70)),
               const SizedBox(height: 12),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: AppTheme.ball,
                   borderRadius: BorderRadius.circular(14),
@@ -107,9 +122,10 @@ class ProfileTab extends StatelessWidget {
                 child: Text(
                   user.role,
                   style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.navy),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.navy,
+                  ),
                 ),
               ),
             ],
@@ -124,14 +140,16 @@ class ProfileTab extends StatelessWidget {
           child: Column(
             children: [
               _InfoRow(
-                  icon: Icons.person_outline,
-                  label: 'Full name',
-                  value: user.name),
+                icon: Icons.person_outline,
+                label: 'Full name',
+                value: user.name,
+              ),
               const Divider(height: 1, indent: 56),
               _InfoRow(
-                  icon: Icons.email_outlined,
-                  label: 'Email',
-                  value: user.email),
+                icon: Icons.email_outlined,
+                label: 'Email',
+                value: user.email,
+              ),
               const Divider(height: 1, indent: 56),
               _InfoRow(
                 icon: Icons.cake_outlined,
@@ -197,14 +215,17 @@ class _InfoRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label,
-                    style: const TextStyle(
-                        fontSize: 12, color: AppTheme.muted)),
+                Text(
+                  label,
+                  style: const TextStyle(fontSize: 12, color: AppTheme.muted),
+                ),
                 const SizedBox(height: 2),
                 Text(
                   value,
                   style: const TextStyle(
-                      fontWeight: FontWeight.w600, color: AppTheme.navy),
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.navy,
+                  ),
                 ),
               ],
             ),
@@ -224,8 +245,9 @@ class _EditNameDialog extends StatefulWidget {
 }
 
 class _EditNameDialogState extends State<_EditNameDialog> {
-  late final TextEditingController _ctrl =
-      TextEditingController(text: widget.initial);
+  late final TextEditingController _ctrl = TextEditingController(
+    text: widget.initial,
+  );
   String? _error;
 
   @override
@@ -249,10 +271,7 @@ class _EditNameDialogState extends State<_EditNameDialog> {
       content: TextField(
         controller: _ctrl,
         autofocus: true,
-        decoration: InputDecoration(
-          labelText: 'Full name',
-          errorText: _error,
-        ),
+        decoration: InputDecoration(labelText: 'Full name', errorText: _error),
       ),
       actions: [
         TextButton(

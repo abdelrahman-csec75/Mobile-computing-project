@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+
 import '../../widgets/custom_text_field.dart';
+import '../../providers/user_provider.dart';
+import '../../services/auth_service.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -19,6 +24,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   DateTime? _birthdate;
   String _role = 'player'; // player | owner
+  bool _isLoading = false;
+  final _authService = AuthService();
 
   @override
   void dispose() {
@@ -47,12 +54,39 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
-  void _register() {
+  Future<void> _register() async {
     if (!_formKey.currentState!.validate()) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Account created')),
-    );
-    Navigator.pop(context);
+    if (_birthdate == null) return;
+
+    setState(() => _isLoading = true);
+    try {
+      final user = await _authService.register(
+        name: _nameCtrl.text,
+        email: _emailCtrl.text,
+        password: _passwordCtrl.text,
+        birthdate: _birthdate!,
+        role: _role,
+      );
+      if (!mounted) return;
+      context.read<UserProvider>().setUser(user);
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+      final message = switch (e.code) {
+        'email-already-in-use' => 'An account already exists for this email.',
+        'invalid-email' => 'Enter a valid email address.',
+        'weak-password' => 'Use a stronger password.',
+        _ => e.message ?? 'Unable to create account.',
+      };
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Unable to create account: $e')));
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   @override
@@ -155,8 +189,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
               const SizedBox(height: 28),
               FilledButton(
-                onPressed: _register,
-                child: const Text('Create account'),
+                onPressed: _isLoading ? null : _register,
+                child: _isLoading
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Text('Create account'),
               ),
               const SizedBox(height: 16),
               Row(

@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import '../providers/user_provider.dart';
 import '../providers/cart_provider.dart';
 import '../providers/nav_provider.dart';
 import '../utils/app_theme.dart';
 import '../screens/auth/login_screen.dart';
+import '../services/auth_service.dart';
 
 class AppScaffold extends StatelessWidget {
   final String title;
@@ -56,8 +59,14 @@ class AppNavBar extends StatelessWidget implements PreferredSizeWidget {
       ),
     );
     if (ok == true && context.mounted) {
-      context.read<CartProvider>().clear();
-      context.read<NavProvider>().setIndex(0);
+      final cart = context.read<CartProvider>();
+      final nav = context.read<NavProvider>();
+      final provider = context.read<UserProvider>();
+      cart.clear();
+      nav.setIndex(0);
+      await AuthService().signOut();
+      if (!context.mounted) return;
+      provider.clear();
       Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(builder: (_) => const LoginScreen()),
@@ -91,16 +100,22 @@ class AppNavBar extends StatelessWidget implements PreferredSizeWidget {
                     child: const SizedBox(
                       width: 38,
                       height: 38,
-                      child: Icon(Icons.chevron_left,
-                          color: AppTheme.navy, size: 26),
+                      child: Icon(
+                        Icons.chevron_left,
+                        color: AppTheme.navy,
+                        size: 26,
+                      ),
                     ),
                   ),
                 )
               : const CircleAvatar(
                   radius: 19,
                   backgroundColor: AppTheme.ball,
-                  child: Icon(Icons.sports_tennis,
-                      size: 20, color: AppTheme.courtDark),
+                  child: Icon(
+                    Icons.sports_tennis,
+                    size: 20,
+                    color: AppTheme.courtDark,
+                  ),
                 ),
         ),
       ),
