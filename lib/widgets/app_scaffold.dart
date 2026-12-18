@@ -6,7 +6,6 @@ import '../providers/cart_provider.dart';
 import '../providers/catalog_provider.dart';
 import '../providers/nav_provider.dart';
 import '../utils/app_theme.dart';
-import '../screens/auth/login_screen.dart';
 import '../services/auth_service.dart';
 
 class AppScaffold extends StatelessWidget {
@@ -70,11 +69,6 @@ class AppNavBar extends StatelessWidget implements PreferredSizeWidget {
       await AuthService().signOut();
       if (!context.mounted) return;
       provider.clear();
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(builder: (_) => const LoginScreen()),
-        (route) => false,
-      );
     }
   }
 

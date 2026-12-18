@@ -8,7 +8,6 @@ import '../../providers/catalog_provider.dart';
 import '../../providers/nav_provider.dart';
 import '../../providers/user_provider.dart';
 import '../../utils/app_theme.dart';
-import '../auth/login_screen.dart';
 import '../manager/create_categories.dart';
 
 class ProfileTab extends StatelessWidget {
@@ -60,11 +59,6 @@ class ProfileTab extends StatelessWidget {
       await AuthService().signOut();
       if (!context.mounted) return;
       provider.clear();
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(builder: (_) => const LoginScreen()),
-        (route) => false,
-      );
     }
   }
 

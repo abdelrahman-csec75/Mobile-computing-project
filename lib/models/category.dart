@@ -73,8 +73,8 @@ class Category {
       'name': name.trim(),
       'iconKey': iconKeyFor(icon),
       'image': image,
-      if (order != null) 'order': order,
-      if (createdBy != null) 'createdBy': createdBy,
+      'order':? order,
+      'createdBy':? createdBy,
     };
   }
 }
