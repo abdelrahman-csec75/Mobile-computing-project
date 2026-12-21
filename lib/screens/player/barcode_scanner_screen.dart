@@ -83,9 +83,17 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen>
               icon: const Icon(Icons.qr_code_scanner),
               label: const Text('Simulate scan (mock)'),
               onPressed: () {
-                final code =
-                    context.read<CatalogProvider>().equipment[2].barcode;
-                Navigator.pop(context, code);
+                final items = context.read<CatalogProvider>().equipment;
+                if (items.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('No equipment available to scan yet.'),
+                    ),
+                  );
+                  return;
+                }
+                final index = items.length > 2 ? 2 : 0;
+                Navigator.pop(context, items[index].barcode);
               },
             ),
           ],

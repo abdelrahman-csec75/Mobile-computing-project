@@ -9,7 +9,7 @@ import '../../widgets/category_chip.dart';
 import '../../widgets/equipment_card.dart';
 import '../../widgets/search_bar_with_actions.dart';
 import 'product_list_screen.dart';
-import 'owner_dashboard.dart';
+import '../manager/owner_dashboard.dart';
 
 class HomeTab extends StatelessWidget {
   const HomeTab({super.key});
@@ -83,11 +83,17 @@ class HomeTab extends StatelessWidget {
         const SizedBox(height: 24),
         const _SectionHeader(title: 'Popular equipment'),
         const SizedBox(height: 12),
-        EquipmentGrid(
-          items: popular,
-          shrinkWrap: true,
-          padding: EdgeInsets.zero,
-        ),
+        if (catalog.isLoadingEquipment && popular.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 24),
+            child: Center(child: CircularProgressIndicator()),
+          )
+        else
+          EquipmentGrid(
+            items: popular,
+            shrinkWrap: true,
+            padding: EdgeInsets.zero,
+          ),
       ],
     );
   }

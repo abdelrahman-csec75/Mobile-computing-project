@@ -36,7 +36,7 @@ class _AuthGateState extends State<AuthGate> {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (context.mounted) {
               context.read<UserProvider>().clear();
-              context.read<CatalogProvider>().stopCategoriesSync();
+              context.read<CatalogProvider>().stopCatalogSync();
             }
           });
           return const LoginScreen();
@@ -50,14 +50,14 @@ class _AuthGateState extends State<AuthGate> {
               if (!context.mounted) return;
               if (user != null) {
                 context.read<UserProvider>().setUser(user);
-                context.read<CatalogProvider>().startCategoriesSync();
+                context.read<CatalogProvider>().startCatalogSync();
               } else {
                 await _authService.signOut();
               }
             } catch (_) {
               if (!context.mounted) return;
               context.read<UserProvider>().clear();
-              context.read<CatalogProvider>().stopCategoriesSync();
+              context.read<CatalogProvider>().stopCatalogSync();
               await _authService.signOut();
             }
           });
