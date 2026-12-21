@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import '../../utils/app_theme.dart';
 import '../../providers/nav_provider.dart';
 import 'create_categories.dart';
-import 'set_rent_and_quant.dart';
+import 'equipmanagement.dart';
 
 class OwnerDashboard extends StatelessWidget {
   const OwnerDashboard({super.key});
@@ -55,20 +55,21 @@ class OwnerDashboard extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         _DashboardAction(
+          icon: Icons.sports_tennis,
+          title: 'Equipment Management',
+          subtitle: 'Add, edit, delete equipment and set rental prices',
+          
+          onTap: () => context.read<NavProvider>().setIndex(2)
+          ),
+        const SizedBox(height: 12),
+        _DashboardAction(
           icon: Icons.add_circle_outline,
           title: 'Add Equipment',
           subtitle: 'Upload image, name, rental (1 week) and full price',
           onTap: () => Navigator.push(
             context,
             MaterialPageRoute(builder: (_) => const ManageEquipmentScreen()),
-          ),
-        ),
-        const SizedBox(height: 12),
-        _DashboardAction(
-          icon: Icons.sports_tennis,
-          title: 'Equipment Management',
-          subtitle: 'Add, edit, delete equipment and set rental prices',
-          onTap: () => context.read<NavProvider>().setIndex(2),
+          )  
         ),
         const SizedBox(height: 12),
         _DashboardAction(

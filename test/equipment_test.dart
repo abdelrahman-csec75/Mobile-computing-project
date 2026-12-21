@@ -7,7 +7,7 @@ import 'package:padel_equipment_rental_and_management_system/models/category.dar
 import 'package:padel_equipment_rental_and_management_system/models/equipment.dart';
 import 'package:padel_equipment_rental_and_management_system/providers/catalog_provider.dart';
 import 'package:padel_equipment_rental_and_management_system/providers/user_provider.dart';
-import 'package:padel_equipment_rental_and_management_system/screens/manager/set_rent_and_quant.dart';
+import 'package:padel_equipment_rental_and_management_system/screens/manager/equipmanagement.dart';
 
 class _FakeCatalogProvider extends CatalogProvider {
   @override

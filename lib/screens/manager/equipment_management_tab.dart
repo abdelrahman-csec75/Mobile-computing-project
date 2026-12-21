@@ -8,7 +8,7 @@ import '../../utils/app_theme.dart';
 import '../../utils/formatters.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/equipment_image.dart';
-import 'set_rent_and_quant.dart';
+import 'equipmanagement.dart';
 
 class EquipmentManagementTab extends StatefulWidget {
   const EquipmentManagementTab({super.key});
