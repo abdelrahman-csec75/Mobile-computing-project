@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../providers/catalog_provider.dart';
+import '../../providers/user_provider.dart';
 import '../../widgets/category_chip.dart';
 import '../../widgets/empty_state.dart';
 import 'product_list_screen.dart';
@@ -26,6 +28,7 @@ class _CategoriesTabState extends State<CategoriesTab> {
   @override
   Widget build(BuildContext context) {
     final catalog = context.watch<CatalogProvider>();
+    final isOwner = context.watch<UserProvider>().user?.role == 'owner';
 
     if (catalog.isLoadingCategories && catalog.categories.isEmpty) {
       return const Center(child: CircularProgressIndicator());
@@ -63,10 +66,18 @@ class _CategoriesTabState extends State<CategoriesTab> {
         return CategoryTile(
           category: c,
           itemCount: catalog.byCategory(c.id).length,
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => ProductListScreen(category: c)),
-          ),
+          onTap: isOwner
+              ? () => ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Category details are view-only for owners'),
+                  ),
+                )
+              : () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ProductListScreen(category: c),
+                  ),
+                ),
         );
       },
     );

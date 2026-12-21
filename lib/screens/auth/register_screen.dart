@@ -23,7 +23,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _confirmCtrl = TextEditingController();
 
   DateTime? _birthdate;
-  String _role = 'player'; // player | owner
   bool _isLoading = false;
   final _authService = AuthService();
 
@@ -65,7 +64,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         email: _emailCtrl.text,
         password: _passwordCtrl.text,
         birthdate: _birthdate!,
-        role: _role,
+        role: 'player',
       );
       if (!mounted) return;
       context.read<UserProvider>().setUser(user);
@@ -114,23 +113,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 style: TextStyle(fontSize: 16, color: Colors.grey.shade700),
               ),
               const SizedBox(height: 24),
-              SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment(
-                    value: 'player',
-                    label: Text('Player'),
-                    icon: Icon(Icons.sports_tennis),
-                  ),
-                  ButtonSegment(
-                    value: 'owner',
-                    label: Text('Facility owner'),
-                    icon: Icon(Icons.storefront_outlined),
-                  ),
-                ],
-                selected: {_role},
-                onSelectionChanged: (s) => setState(() => _role = s.first),
-              ),
-              const SizedBox(height: 20),
               CustomTextField(
                 controller: _nameCtrl,
                 label: 'Full name',

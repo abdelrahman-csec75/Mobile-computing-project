@@ -139,6 +139,7 @@ class AppBottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final nav = context.watch<NavProvider>();
     final count = context.watch<CartProvider>().totalQuantity;
+    final isOwner = context.watch<UserProvider>().user?.role == 'owner';
 
     return NavigationBarTheme(
       data: NavigationBarThemeData(
@@ -171,35 +172,51 @@ class AppBottomBar extends StatelessWidget {
           Navigator.of(context).popUntil((route) => route.isFirst);
         },
         destinations: [
-          const NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Home',
+          NavigationDestination(
+            icon: Icon(
+              isOwner ? Icons.dashboard_outlined : Icons.home_outlined,
+            ),
+            selectedIcon: Icon(isOwner ? Icons.dashboard : Icons.home),
+            label: isOwner ? 'Dashboard' : 'Home',
           ),
           const NavigationDestination(
             icon: Icon(Icons.grid_view_outlined),
             selectedIcon: Icon(Icons.grid_view),
             label: 'Categories',
           ),
-          const NavigationDestination(
-            icon: Icon(Icons.search),
-            label: 'Search',
-          ),
-          NavigationDestination(
-            icon: Badge(
-              backgroundColor: AppTheme.court,
-              isLabelVisible: count > 0,
-              label: Text('$count'),
-              child: const Icon(Icons.shopping_bag_outlined),
+          if (!isOwner)
+            const NavigationDestination(
+              icon: Icon(Icons.search),
+              label: 'Search',
             ),
-            selectedIcon: Badge(
-              backgroundColor: AppTheme.court,
-              isLabelVisible: count > 0,
-              label: Text('$count'),
-              child: const Icon(Icons.shopping_bag),
+          if (isOwner)
+            const NavigationDestination(
+              icon: Icon(Icons.sports_tennis_outlined),
+              selectedIcon: Icon(Icons.sports_tennis),
+              label: 'Equipment',
+            )
+          else
+            NavigationDestination(
+              icon: Badge(
+                backgroundColor: AppTheme.court,
+                isLabelVisible: count > 0,
+                label: Text('$count'),
+                child: const Icon(Icons.shopping_bag_outlined),
+              ),
+              selectedIcon: Badge(
+                backgroundColor: AppTheme.court,
+                isLabelVisible: count > 0,
+                label: Text('$count'),
+                child: const Icon(Icons.shopping_bag),
+              ),
+              label: 'Cart',
             ),
-            label: 'Cart',
-          ),
+          if (isOwner)
+            const NavigationDestination(
+              icon: Icon(Icons.receipt_long_outlined),
+              selectedIcon: Icon(Icons.receipt_long),
+              label: 'Reports',
+            ),
           const NavigationDestination(
             icon: Icon(Icons.person_outline),
             selectedIcon: Icon(Icons.person),

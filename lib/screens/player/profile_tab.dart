@@ -8,7 +8,6 @@ import '../../providers/catalog_provider.dart';
 import '../../providers/nav_provider.dart';
 import '../../providers/user_provider.dart';
 import '../../utils/app_theme.dart';
-import '../manager/create_categories.dart';
 
 class ProfileTab extends StatelessWidget {
   const ProfileTab({super.key});
@@ -158,19 +157,6 @@ class ProfileTab extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 24),
-        if (user.role == 'owner') ...[
-          FilledButton.icon(
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const CreateCategoriesScreen(),
-              ),
-            ),
-            icon: const Icon(Icons.add_box_outlined),
-            label: const Text('Create category'),
-          ),
-          const SizedBox(height: 12),
-        ],
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(
             minimumSize: const Size.fromHeight(52),
