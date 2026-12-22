@@ -5,6 +5,7 @@ import '../providers/cart_provider.dart';
 import '../providers/catalog_provider.dart';
 import '../utils/app_theme.dart';
 import '../utils/formatters.dart';
+import 'equipment_image.dart';
 import 'quantity_stepper.dart';
 
 class CartItemTile extends StatelessWidget {
@@ -34,14 +35,11 @@ class CartItemTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
             ),
             clipBehavior: Clip.antiAlias,
-            child: Image.asset(
-              e.image,
+            child: EquipmentImage(
+              image: e.image,
+              fallbackIcon: category.icon,
               fit: BoxFit.contain,
-              errorBuilder: (context, error, stack) {
-                return Center(
-                  child: Icon(category.icon, size: 32, color: AppTheme.court),
-                );
-              },
+              iconSize: 32,
             ),
           ),
           const SizedBox(width: 12),
@@ -58,7 +56,7 @@ class CartItemTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${money(e.price)} each',
+                  '${money(e.price)} / ${e.rentalDurationLabel} each',
                   style: const TextStyle(fontSize: 12, color: AppTheme.muted),
                 ),
                 const SizedBox(height: 8),

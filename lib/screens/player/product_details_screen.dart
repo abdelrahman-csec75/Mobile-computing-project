@@ -8,6 +8,7 @@ import '../../utils/app_theme.dart';
 import '../../utils/cart_feedback.dart';
 import '../../utils/formatters.dart';
 import '../../widgets/app_scaffold.dart';
+import '../../widgets/equipment_image.dart';
 import '../../widgets/quantity_stepper.dart';
 
 class ProductDetailsScreen extends StatefulWidget {
@@ -39,33 +40,15 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             child: ListView(
               padding: const EdgeInsets.all(20),
               children: [
-                // الصورة بتملا العرض كله (من غير شرايط فاضية على الجنب)
                 ClipRRect(
                   borderRadius: BorderRadius.circular(24),
                   child: AspectRatio(
                     aspectRatio: 1.1,
-                    child: Image.asset(
-                      e.image,
-                      fit: BoxFit.cover,
+                    child: EquipmentImage(
+                      image: e.image,
+                      fallbackIcon: category.icon,
+                      iconSize: 96,
                       cacheWidth: 1000,
-                      errorBuilder: (context, error, stack) {
-                        return Container(
-                          decoration: const BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [
-                                Color(0xFFE3ECF8),
-                                Color(0xFFCFDDF0),
-                              ],
-                            ),
-                          ),
-                          child: Center(
-                            child: Icon(category.icon,
-                                size: 96, color: AppTheme.court),
-                          ),
-                        );
-                      },
                     ),
                   ),
                 ),
@@ -83,12 +66,25 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    Text(
-                      money(e.price),
-                      style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: AppTheme.court),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          '${money(e.price)} / ${e.rentalDurationLabel}',
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: AppTheme.court,
+                          ),
+                        ),
+                        Text(
+                          'Full price: ${money(e.fullPrice)}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppTheme.muted,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -98,6 +94,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   runSpacing: 8,
                   children: [
                     _InfoChip(icon: category.icon, label: category.name),
+                    _InfoChip(
+                      icon: Icons.schedule,
+                      label: 'Rental: ${e.rentalDurationLabel}',
+                    ),
                     _InfoChip(
                       icon: Icons.inventory_2_outlined,
                       label: '${e.availableQty} available',

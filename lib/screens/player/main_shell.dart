@@ -9,7 +9,7 @@ import 'home_tab.dart';
 import 'profile_tab.dart';
 import 'search_tab.dart';
 import '../../providers/user_provider.dart';
-import 'equipment_management_tab.dart';
+import '../manager/equipment_management_tab.dart';
 import 'transaction_reports_tab.dart';
 
 class MainShell extends StatelessWidget {

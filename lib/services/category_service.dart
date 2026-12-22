@@ -5,11 +5,7 @@ import 'package:flutter/material.dart';
 import '../models/category.dart';
 
 class CategoryService {
-  CategoryService({
-    FirebaseFirestore? firestore,
-    FirebaseAuth? auth,
-  }) : _firestore = firestore,
-       _auth = auth;
+  CategoryService({this._firestore, this._auth});
 
   final FirebaseFirestore? _firestore;
   final FirebaseAuth? _auth;
