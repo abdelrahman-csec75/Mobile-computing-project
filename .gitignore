@@ -46,3 +46,31 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Build and tooling
+build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Local machine config (each person has their own paths)
+android/local.properties
+android/.gradle/
+android/gradle-wrapper.jar
+ios/Pods/
+ios/.symlinks/
+
+# Signing keys and secrets (never commit these)
+*.jks
+*.keystore
+android/key.properties
+service-account*.json
+.env

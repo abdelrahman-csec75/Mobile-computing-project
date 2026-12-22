@@ -6,6 +6,7 @@ import '../screens/player/product_details_screen.dart';
 import '../utils/app_theme.dart';
 import '../utils/cart_feedback.dart';
 import '../utils/formatters.dart';
+import 'equipment_image.dart';
 
 class EquipmentCard extends StatelessWidget {
   final Equipment equipment;
@@ -36,25 +37,11 @@ class EquipmentCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.asset(
-                    equipment.image,
-                    fit: BoxFit.cover,
+                  EquipmentImage(
+                    image: equipment.image,
+                    fallbackIcon: category.icon,
+                    iconSize: 54,
                     cacheWidth: 600,
-                    errorBuilder: (context, error, stack) {
-                      return Container(
-                        decoration: const BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [Color(0xFFE3ECF8), Color(0xFFCFDDF0)],
-                          ),
-                        ),
-                        child: Center(
-                          child: Icon(category.icon,
-                              size: 54, color: AppTheme.court),
-                        ),
-                      );
-                    },
                   ),
                   Positioned(
                     top: 10,
@@ -100,11 +87,24 @@ class EquipmentCard extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(
-                          money(equipment.price),
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w800,
-                              color: AppTheme.court),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${money(equipment.price)} / ${equipment.rentalDurationLabel}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                                color: AppTheme.court,
+                              ),
+                            ),
+                            Text(
+                              'Full: ${money(equipment.fullPrice)}',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: AppTheme.muted,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       InkWell(

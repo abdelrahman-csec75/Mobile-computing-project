@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../providers/catalog_provider.dart';
 import '../../providers/nav_provider.dart';
 import '../../providers/user_provider.dart';
@@ -8,12 +9,18 @@ import '../../widgets/category_chip.dart';
 import '../../widgets/equipment_card.dart';
 import '../../widgets/search_bar_with_actions.dart';
 import 'product_list_screen.dart';
+import '../manager/owner_dashboard.dart';
 
 class HomeTab extends StatelessWidget {
   const HomeTab({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final user = context.watch<UserProvider>().user;
+    if (user?.role == 'owner') {
+      return const OwnerDashboard();
+    }
+
     final catalog = context.watch<CatalogProvider>();
     final nav = context.read<NavProvider>();
     final firstName = context.watch<UserProvider>().firstName;
@@ -27,11 +34,13 @@ class HomeTab extends StatelessWidget {
             style: const TextStyle(fontSize: 26, color: AppTheme.navy),
             children: [
               const TextSpan(
-                  text: 'Hello ',
-                  style: TextStyle(fontWeight: FontWeight.w300)),
+                text: 'Hello ',
+                style: TextStyle(fontWeight: FontWeight.w300),
+              ),
               TextSpan(
-                  text: '$firstName,',
-                  style: const TextStyle(fontWeight: FontWeight.w800)),
+                text: '$firstName,',
+                style: const TextStyle(fontWeight: FontWeight.w800),
+              ),
             ],
           ),
         ),
@@ -74,11 +83,17 @@ class HomeTab extends StatelessWidget {
         const SizedBox(height: 24),
         const _SectionHeader(title: 'Popular equipment'),
         const SizedBox(height: 12),
-        EquipmentGrid(
-          items: popular,
-          shrinkWrap: true,
-          padding: EdgeInsets.zero,
-        ),
+        if (catalog.isLoadingEquipment && popular.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 24),
+            child: Center(child: CircularProgressIndicator()),
+          )
+        else
+          EquipmentGrid(
+            items: popular,
+            shrinkWrap: true,
+            padding: EdgeInsets.zero,
+          ),
       ],
     );
   }
@@ -126,8 +141,11 @@ class _Banner extends StatelessWidget {
           const CircleAvatar(
             radius: 30,
             backgroundColor: AppTheme.ball,
-            child: Icon(Icons.sports_tennis,
-                size: 30, color: AppTheme.courtDark),
+            child: Icon(
+              Icons.sports_tennis,
+              size: 30,
+              color: AppTheme.courtDark,
+            ),
           ),
         ],
       ),
@@ -150,9 +168,10 @@ class _SectionHeader extends StatelessWidget {
           child: Text(
             title,
             style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                color: AppTheme.navy),
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              color: AppTheme.navy,
+            ),
           ),
         ),
         if (action != null)

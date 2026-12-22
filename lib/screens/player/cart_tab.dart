@@ -102,6 +102,21 @@ class CartTab extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              const Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Rental duration',
+                      style: TextStyle(color: AppTheme.muted),
+                    ),
+                  ),
+                  Text(
+                    '1 week (static)',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
               Row(
                 children: [
                   const Expanded(

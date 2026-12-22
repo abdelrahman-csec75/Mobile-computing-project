@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "764276401300",
+    "project_id": "padel-app-2886e",
+    "storage_bucket": "padel-app-2886e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:764276401300:android:86f5092cde65fcddde8081",
+        "android_client_info": {
+          "package_name": "com.example.padel_equipment_rental_and_management_system"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCH9gB3kUs5KTJU8Uvsb_TNXORsPGSqhLg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
