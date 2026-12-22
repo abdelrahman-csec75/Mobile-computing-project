@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../providers/catalog_provider.dart';
 import '../../providers/user_provider.dart';
@@ -18,6 +19,20 @@ class AuthGate extends StatefulWidget {
 class _AuthGateState extends State<AuthGate> {
   final AuthService _authService = AuthService();
   String? _loadedUid;
+
+  @override
+  void initState() {
+    super.initState();
+    _applyRememberMe();
+  }
+
+  Future<void> _applyRememberMe() async {
+    final prefs = await SharedPreferences.getInstance();
+    final rememberMe = prefs.getBool('remember_me') ?? false;
+    if (!rememberMe && _authService.auth.currentUser != null) {
+      await _authService.signOut();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

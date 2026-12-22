@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../widgets/custom_text_field.dart';
 import '../../services/auth_service.dart';
+import '../../utils/auth_validators.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -77,14 +78,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 label: 'Email',
                 icon: Icons.email_outlined,
                 keyboardType: TextInputType.emailAddress,
-                validator: (v) {
-                  final value = v?.trim() ?? '';
-                  if (value.isEmpty) return 'Enter your email';
-                  if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value)) {
-                    return 'Enter a valid email';
-                  }
-                  return null;
-                },
+                validator: AuthValidators.email,
               ),
               const SizedBox(height: 24),
               FilledButton(

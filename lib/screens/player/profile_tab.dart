@@ -1,16 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../services/auth_service.dart';
+import '../../widgets/custom_text_field.dart';
 import '../../providers/cart_provider.dart';
 import '../../providers/catalog_provider.dart';
 import '../../providers/nav_provider.dart';
 import '../../providers/user_provider.dart';
 import '../../utils/app_theme.dart';
+import '../../utils/auth_validators.dart';
 
 class ProfileTab extends StatelessWidget {
   const ProfileTab({super.key});
+
+  Future<void> _changePassword(BuildContext context) async {
+    final changed = await showDialog<bool>(
+      context: context,
+      builder: (_) => const _ChangePasswordDialog(),
+    );
+    if (changed == true && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Password changed successfully')),
+      );
+    }
+  }
 
   Future<void> _editName(BuildContext context) async {
     final user = context.read<UserProvider>().user;
@@ -56,6 +72,9 @@ class ProfileTab extends StatelessWidget {
       catalog.stopCategoriesSync();
       nav.setIndex(0);
       await AuthService().signOut();
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('remember_me', false);
+      await prefs.remove('remembered_email');
       if (!context.mounted) return;
       provider.clear();
     }
@@ -166,6 +185,20 @@ class ProfileTab extends StatelessWidget {
               borderRadius: BorderRadius.circular(28),
             ),
           ),
+          onPressed: () => _changePassword(context),
+          icon: const Icon(Icons.lock_reset),
+          label: const Text('Change password'),
+        ),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(52),
+            foregroundColor: AppTheme.court,
+            side: const BorderSide(color: AppTheme.court),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(28),
+            ),
+          ),
           onPressed: () => _editName(context),
           icon: const Icon(Icons.edit_outlined),
           label: const Text('Edit profile'),
@@ -229,6 +262,123 @@ class _InfoRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _ChangePasswordDialog extends StatefulWidget {
+  const _ChangePasswordDialog();
+
+  @override
+  State<_ChangePasswordDialog> createState() => _ChangePasswordDialogState();
+}
+
+class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _currentPasswordCtrl = TextEditingController();
+  final _newPasswordCtrl = TextEditingController();
+  final _confirmPasswordCtrl = TextEditingController();
+  bool _isLoading = false;
+
+  @override
+  void dispose() {
+    _currentPasswordCtrl.dispose();
+    _newPasswordCtrl.dispose();
+    _confirmPasswordCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _isLoading = true);
+    try {
+      await AuthService().changePassword(
+        currentPassword: _currentPasswordCtrl.text,
+        newPassword: _newPasswordCtrl.text,
+      );
+      if (!mounted) return;
+      Navigator.pop(context, true);
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+      final message = switch (e.code) {
+        'wrong-password' ||
+        'invalid-credential' => 'Your current password is incorrect.',
+        'weak-password' => 'Choose a stronger new password.',
+        'requires-recent-login' =>
+          'Please log out and log in again before changing your password.',
+        _ => e.message ?? 'Unable to change your password.',
+      };
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Change password'),
+      content: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CustomTextField(
+                controller: _currentPasswordCtrl,
+                label: 'Current password',
+                icon: Icons.lock_outline,
+                isPassword: true,
+                validator: (value) => value == null || value.isEmpty
+                    ? 'Enter your current password'
+                    : null,
+              ),
+              const SizedBox(height: 12),
+              CustomTextField(
+                controller: _newPasswordCtrl,
+                label: 'New password',
+                icon: Icons.lock_reset,
+                isPassword: true,
+                validator: (value) =>
+                    AuthValidators.signupPassword(value) ??
+                    (value == _currentPasswordCtrl.text
+                        ? 'New password must be different'
+                        : null),
+              ),
+              const SizedBox(height: 12),
+              CustomTextField(
+                controller: _confirmPasswordCtrl,
+                label: 'Confirm new password',
+                icon: Icons.lock_reset,
+                isPassword: true,
+                validator: (value) => value != _newPasswordCtrl.text
+                    ? 'Passwords do not match'
+                    : null,
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _isLoading ? null : () => Navigator.pop(context, false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _isLoading ? null : _submit,
+          child: _isLoading
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+              : const Text('Change'),
+        ),
+      ],
     );
   }
 }

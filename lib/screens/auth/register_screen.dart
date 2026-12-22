@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../widgets/custom_text_field.dart';
 import '../../providers/user_provider.dart';
 import '../../services/auth_service.dart';
+import '../../utils/auth_validators.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -118,9 +119,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 label: 'Full name',
                 icon: Icons.person_outline,
                 textInputAction: TextInputAction.next,
-                validator: (v) => (v == null || v.trim().length < 3)
-                    ? 'Enter your full name'
-                    : null,
+                validator: AuthValidators.name,
               ),
               const SizedBox(height: 16),
               CustomTextField(
@@ -129,14 +128,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 icon: Icons.email_outlined,
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
-                validator: (v) {
-                  final value = v?.trim() ?? '';
-                  if (value.isEmpty) return 'Enter your email';
-                  if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value)) {
-                    return 'Enter a valid email';
-                  }
-                  return null;
-                },
+                validator: AuthValidators.email,
               ),
               const SizedBox(height: 16),
               CustomTextField(
@@ -155,9 +147,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 icon: Icons.lock_outline,
                 isPassword: true,
                 textInputAction: TextInputAction.next,
-                validator: (v) => (v == null || v.length < 6)
-                    ? 'Use at least 6 characters'
-                    : null,
+                validator: AuthValidators.signupPassword,
               ),
               const SizedBox(height: 16),
               CustomTextField(
@@ -167,7 +157,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 isPassword: true,
                 textInputAction: TextInputAction.done,
                 validator: (v) =>
-                    v != _passwordCtrl.text ? 'Passwords do not match' : null,
+                    AuthValidators.confirmPassword(v, _passwordCtrl.text),
               ),
               const SizedBox(height: 28),
               FilledButton(

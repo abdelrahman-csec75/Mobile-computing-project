@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../utils/app_theme.dart';
 import '../../widgets/custom_text_field.dart';
 import '../../providers/user_provider.dart';
 import '../../services/auth_service.dart';
+import '../../utils/auth_validators.dart';
 import 'register_screen.dart';
 import 'forgot_password_screen.dart';
 
@@ -25,6 +27,23 @@ class _LoginScreenState extends State<LoginScreen> {
   final _authService = AuthService();
 
   @override
+  void initState() {
+    super.initState();
+    _loadRememberedEmail();
+  }
+
+  Future<void> _loadRememberedEmail() async {
+    final prefs = await SharedPreferences.getInstance();
+    final rememberMe = prefs.getBool('remember_me') ?? false;
+    final email = prefs.getString('remembered_email');
+    if (!mounted) return;
+    setState(() {
+      _rememberMe = rememberMe;
+      if (rememberMe && email != null) _emailCtrl.text = email;
+    });
+  }
+
+  @override
   void dispose() {
     _emailCtrl.dispose();
     _passwordCtrl.dispose();
@@ -39,6 +58,13 @@ class _LoginScreenState extends State<LoginScreen> {
         email: _emailCtrl.text,
         password: _passwordCtrl.text,
       );
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('remember_me', _rememberMe);
+      if (_rememberMe) {
+        await prefs.setString('remembered_email', _emailCtrl.text.trim());
+      } else {
+        await prefs.remove('remembered_email');
+      }
       if (!mounted) return;
       context.read<UserProvider>().setUser(user);
     } on FirebaseAuthException catch (e) {
@@ -83,15 +109,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       icon: Icons.email_outlined,
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
-                      validator: (v) {
-                        final value = v?.trim() ?? '';
-                        if (value.isEmpty) return 'Enter your email';
-                        if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                            .hasMatch(value)) {
-                          return 'Enter a valid email';
-                        }
-                        return null;
-                      },
+                      validator: AuthValidators.email,
                     ),
                     const SizedBox(height: 16),
                     CustomTextField(
@@ -100,9 +118,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       icon: Icons.lock_outline,
                       isPassword: true,
                       textInputAction: TextInputAction.done,
-                      validator: (v) => (v == null || v.isEmpty)
-                          ? 'Enter your password'
-                          : null,
+                      validator: AuthValidators.loginPassword,
                     ),
                     const SizedBox(height: 8),
                     Row(
